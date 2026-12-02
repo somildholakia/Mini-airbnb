@@ -43,7 +43,7 @@
 .catalog-edit-link{background:#e5ebe1}.catalog-source a:hover,.catalog-edit-link:hover,.catalog-actions button:hover,.pinned-discovery li a:hover,.pinned-discovery li button:hover{text-decoration:underline}
 .catalog-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.8rem}
 .catalog-actions p{margin:0;color:#536359;font-size:.82rem}.catalog-actions input{width:100%;max-width:100%;min-height:44px;padding:.5rem;font-size:16px}.catalog-actions p:has(input){flex:1 0 100%}.catalog-actions [type=url]{text-overflow:ellipsis}
-.pinned-discovery{background:#f3f5ee;border:1px solid #cbd5c9;border-radius:14px;padding:.95rem;margin:1rem 0 0}.pinned-discovery h2{font-family:"Playfair Display",serif;font-size:1.3rem;margin:0}.pinned-discovery p{margin:.3rem 0 .5rem;color:#536359;font-size:.82rem}.pinned-discovery ul{margin:0;padding:0;display:grid;gap:.5rem;list-style:none}.pinned-discovery li{display:flex;gap:.45rem;justify-content:space-between}.pinned-discovery li a{overflow-wrap:anywhere}
+.pinned-discovery{background:#f3f5ee;border:1px solid #cbd5c9;border-radius:14px;padding:.95rem;margin:1rem 0 0}.pinned-discovery h2{font-family:var(--wander-font);font-size:1.3rem;margin:0}.pinned-discovery p{margin:.3rem 0 .5rem;color:#536359;font-size:.82rem}.pinned-discovery ul{margin:0;padding:0;display:grid;gap:.5rem;list-style:none}.pinned-discovery li{display:flex;gap:.45rem;justify-content:space-between}.pinned-discovery li a{overflow-wrap:anywhere}
 .pinned-discovery[hidden],.catalog-actions[hidden]{display:none}.mobile-return-search{display:none}.discover-search{scroll-margin-top:5.2rem}
 .catalog-browse-strip :focus-visible,.catalog-actions :focus-visible,.pinned-discovery :focus-visible{outline:3px solid #97642f;outline-offset:2px}
 @media(max-width:720px){
@@ -85,3 +85,36 @@
   html:focus-within { scroll-behavior:auto; }
   .hotel-card, .destination-card { transition:none; }
 }
+
+/* Ocean discovery: the existing coastal hotel photograph carries the story. */
+.wander-navbar{background:#f8fdff;border-bottom-color:#c9dce5;backdrop-filter:none}
+.wander-brand{font-weight:840;letter-spacing:-.065em;font-size:1.44rem}
+.wander-navbar .nav-link{color:#365467}.nav-login{border-color:#8ca4b0;border-radius:8px}
+.discover-hero{background-color:#102a43;background-image:linear-gradient(92deg,#0c243ef5 0%,#0e2b47d9 36%,#0c2b425b 64%,#0b253323 100%),linear-gradient(0deg,#102b446b,transparent 44%),url("/images/discover-hero.webp");background-position:center 55%;padding:clamp(2rem,4.4vw,4rem);border-radius:23px;box-shadow:0 13px 36px #15395220}
+.discover-hero-copy{max-width:min(100%,800px)}.discover-kicker{color:#bdeaf6;letter-spacing:.145em}
+.discover-hero h1{font-size:clamp(2.8rem,6vw,5.45rem);font-weight:835;line-height:.98;letter-spacing:-.082em;color:#f4fbfd}.discover-hero h1 em{color:#a9e7f4;font-weight:760;font-style:normal;letter-spacing:-.08em}
+.discover-hero-copy p{max-width:530px;color:#e0edf6;line-height:1.55;margin:1.1rem 0 1.45rem}
+.discover-hero-foot,.discover-hero-foot i{color:#d2ebf5}
+.discover-search{max-width:880px;border:1px solid #aed1df;border-radius:11px;background:#f6fcfe;gap:.5rem;box-shadow:0 7px 24px #071b3939}
+.search-field{min-width:0;padding:.23rem .65rem;border-right:1px solid #cbdde5;gap:.15rem}
+.search-field span,.search-field span i{color:#3b6071}.search-field input,.search-field select{color:#163b51;min-height:44px;border:none}.search-field input::placeholder{color:#557181}
+.discover-search-button,.catalog-sort-submit{background:#13576e;color:#fff;border:1px solid #13576e;border-radius:8px}.discover-search-button:hover,.catalog-sort-submit:hover{background:#0d4054;border-color:#0d4054}
+.discover-hero.discover-hero-compact{background:#143b55;border-radius:14px}.discover-hero h1.discover-compact-title{font-weight:820;letter-spacing:-.06em;color:#f4fbfd}
+.catalog-stats{background:#eef7fa;border-radius:12px;border-color:#c2d9e4}.catalog-stats strong{font-weight:830;letter-spacing:-.065em}.section-title-row h2,.listing-detail-heading h1,.saved-page-heading h1,.compare-page-heading h1{font-weight:820;letter-spacing:-.065em}.catalog-stats span,.catalog-stats-note{color:#456271}
+.destination-grid .destination-card{background:#e4f2f6;color:#1a3b4e;border:1px solid #c3dce6;border-radius:11px;min-height:130px;box-shadow:none}.destination-grid .destination-card:nth-child(3n+2){background:#dcecf4}.destination-grid .destination-card:nth-child(3n){background:#e9f4f5}.destination-card:after{display:none}.destination-grid .destination-card:hover{border-color:#7aafc0;color:#103b50;box-shadow:0 6px 16px #1539520c}.destination-card>span,.destination-card small,.destination-card>i{color:#3c6375}.destination-card strong{font-size:1.26rem;font-weight:810;letter-spacing:-.055em}.hotel-card-media{background:#e3f0f4;border-radius:12px}.hotel-card h3{font-weight:760;letter-spacing:-.026em}.hotel-ribbon{color:#194050}.hotel-hosted-tag{background:#15475a}
+.catalog-active a,.catalog-edit-link,.catalog-source a,.pinned-discovery,.catalog-actions button,.pinned-discovery li a,.pinned-discovery li button,.mobile-return-search{background:#eff8fa;border-color:#96adb8;color:#164459}.catalog-source a[aria-current=true],.compare-dock{background:#143e54;color:#fff;border-color:#143e54}.compare-open-button{color:#143e54}.compare-toggle.is-selected{background:#e1f2f7;border-color:#84afbe;color:#14495f}.pinned-discovery p,.catalog-actions p{color:#3f5f70}.collection-sort select,.compare-toggle,.catalog-pagination a{border-color:#889faa}.catalog-active a.catalog-clear-all{background:transparent;border-color:transparent}
+.wander-skip{color:#153b53}.wander-main :focus-visible,.wander-navbar :focus-visible,.wander-skip:focus,.catalog-browse-strip :focus-visible,.pinned-discovery :focus-visible{outline:3px solid #166880;outline-offset:3px}.discover-search :focus-visible{outline:3px solid #145e74;outline-offset:2px}
+@media(max-width:920px) and (min-width:721px){.discover-search{gap:.4rem;grid-template-columns:minmax(160px,1.1fr) repeat(2,minmax(116px,.87fr)) auto}.search-field{padding-inline:.4rem}.discover-search-button{padding-inline:.65rem}}
+@media(max-width:720px){
+ .wander-navbar{min-height:63px;padding:.4rem .75rem}.wander-brand{font-size:1.28rem}
+ .discover-hero{padding:1.12rem .82rem .9rem;margin-top:.65rem;border-radius:16px;background-position:57% center}.discover-hero-copy p{font-size:.88rem;margin:.68rem 0 .9rem;line-height:1.45}.discover-hero h1{font-size:clamp(2.15rem,8.3vw,3.3rem);letter-spacing:-.068em;line-height:1.01}.discover-hero-foot{margin-top:.66rem}
+ .discover-search{gap:.35rem;padding:.5rem}.search-field{padding:.16rem .28rem;border-right:none}.search-field input,.search-field select{font-size:16px;min-height:44px}.search-field select{border-bottom:1px solid #9bb1bd;border-radius:0}.search-destination input{border-bottom:1px solid #9bb1bd;border-radius:0}.discover-search-button{width:100%;min-height:46px}
+ .destination-grid .destination-card{min-height:112px}.catalog-stats{padding:.7rem}
+}
+@media(max-width:365px){.discover-hero h1{font-size:2.02rem}.discover-hero-copy p{font-size:.83rem}.discover-kicker{font-size:.58rem}}
+@media(prefers-reduced-motion:reduce){html,.wander-main{scroll-behavior:auto}.hotel-card:hover .hotel-card-media img,.destination-card:hover{transform:none}.hotel-card-media img,.hotel-card-link i{transition:none}}
+
+@media(min-width:1050px){.discover-hero-copy{max-width:min(100%,980px)}.discover-hero h1{font-size:clamp(3.9rem,5.55vw,5rem)}.discover-hero h1 em{white-space:nowrap}}
+@media(max-width:365px){.search-field select{letter-spacing:-.035em}}
+.nav-login,.collection-sort select,.compare-toggle,.catalog-pagination a{border-color:#748d9c}
+@media(max-width:720px){.search-field select,.search-destination input{border-bottom-color:#748d9c}.wander-navbar .navbar-toggler{border-color:#748d9c}}
