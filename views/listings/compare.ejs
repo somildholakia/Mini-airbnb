@@ -30,7 +30,7 @@
             <% for (const listing of compareListings) { %>
               <th scope="col" class="compare-property-heading">
                 <a class="compare-property-link" href="/listings/<%= listing._id %>">
-                  <img src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80' %>" alt="Editorial destination image for <%= listing.title %>" loading="lazy">
+                  <img data-wander-image decoding="async" src="<%= listing.image && listing.image.url ? listing.image.url : '/images/stay-image-fallback.svg' %>" alt="Editorial destination image for <%= listing.title %>" loading="lazy">
                   <span class="compare-property-title"><%= listing.title %></span>
                   <span class="compare-property-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= [listing.location, listing.country].filter(Boolean).join(", ") %></span>
                 </a>

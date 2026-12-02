@@ -17,3 +17,15 @@
     }, false)
   })
 })()
+;(() => {
+  const fallback = "/images/stay-image-fallback.svg";
+  function replaceBroken(media) {
+    if (!media.matches?.("img[data-wander-image]") || media.dataset.fallbackApplied) return;
+    media.dataset.fallbackApplied = "true";
+    media.src = fallback;
+  }
+  document.addEventListener("error", event => replaceBroken(event.target), true);
+  for (const media of document.querySelectorAll("img[data-wander-image]")) {
+    if (media.complete && media.currentSrc && media.naturalWidth === 0) replaceBroken(media);
+  }
+})();

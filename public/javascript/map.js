@@ -72,7 +72,7 @@
 
         try {
             const response = await fetch(element.dataset.api || "/listings/map-data", {
-                headers: { "Accept": "application/json" }
+                headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(9000)
             });
             if (!response.ok) throw new Error("Map data request failed");
 
@@ -117,13 +117,8 @@
                 map.fitBounds(bounds, { padding: [35, 35], maxZoom: 9 });
             }
         } catch (error) {
-            if (countLabel) countLabel.textContent = "Map unavailable";
-            if (listContainer) {
-                const note = document.createElement("p");
-                note.className = "map-empty-state";
-                note.textContent = "We couldn't load the map right now. The stay listings are still available below.";
-                listContainer.replaceChildren(note);
-            }
+            map.remove();
+            throw error;
         }
     }
 
@@ -205,16 +200,97 @@
         }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-        if (typeof L === "undefined") return;
+    let leafletLoad;
+    function loadLeaflet() {
+        if (leafletLoad) return leafletLoad;
+        leafletLoad = new Promise((resolve, reject) => {
+            const css = document.createElement("link");
+            css.rel = "stylesheet";
+            css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+            const script = document.createElement("script");
+            script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+            let settled = false, remaining = 2;
+            const timeout = setTimeout(() => fail(), 9000);
+            function fail() {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timeout);
+                css.remove(); script.remove();
+                reject(new Error("Map dependency unavailable"));
+            }
+            function ready() {
+                if (settled || --remaining > 0) return;
+                if (!window.L) return fail();
+                settled = true;
+                clearTimeout(timeout);
+                resolve();
+            }
+            css.onload = ready; script.onload = ready;
+            css.onerror = fail; script.onerror = fail;
+            document.head.append(css, script);
+        }).catch(error => {
+            leafletLoad = undefined;
+            throw error;
+        });
+        return leafletLoad;
+    }
 
-        const listingsMap = document.getElementById("listings-map");
-        if (listingsMap) initListingsMap(listingsMap);
+    function revealFailure(map, retry) {
+        map.classList.add("map-unavailable");
+        const note = document.createElement("p");
+        note.textContent = "The map could not load. You can still browse all stays.";
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "wander-map-retry";
+        action.textContent = "Retry map";
+        action.addEventListener("click", retry, { once: true });
+        map.replaceChildren(note, action);
+        const count = document.getElementById("map-count");
+        const list = document.getElementById("map-list");
+        if (count) count.textContent = "Map unavailable";
+        if (list) list.replaceChildren();
+    }
 
-        const detailMap = document.getElementById("listing-detail-map");
-        if (detailMap) initDetailMap(detailMap);
+    function initialise() {
+        const setups = [
+            ["listings-map", initListingsMap],
+            ["listing-detail-map", initDetailMap],
+            ["trip-itinerary-map", initTripMap]
+        ];
+        const maps = new Map(setups.map(([id, init]) => [document.getElementById(id), init]).filter(([el]) => el));
+        if (!maps.size) return;
 
-        const tripMap = document.getElementById("trip-itinerary-map");
-        if (tripMap) initTripMap(tripMap);
-    });
+        async function start(map) {
+            const init = maps.get(map);
+            map.classList.remove("map-unavailable");
+            map.textContent = "";
+            map.setAttribute("aria-busy", "true");
+            const count = document.getElementById("map-count");
+            if (count) count.textContent = "Loading locations…";
+            try {
+                await loadLeaflet();
+                await init(map);
+            } catch (_error) {
+                revealFailure(map, () => start(map));
+            } finally {
+                map.removeAttribute("aria-busy");
+            }
+        }
+        if (!("IntersectionObserver" in window)) {
+            maps.forEach((_init, map) => start(map));
+            return;
+        }
+        const observer = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                observer.unobserve(entry.target);
+                start(entry.target);
+            }
+        }, { rootMargin: "220px" });
+        maps.forEach((_init, map) => observer.observe(map));
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialise, { once: true });
+    } else initialise();
 })();

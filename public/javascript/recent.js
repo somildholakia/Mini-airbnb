@@ -4,7 +4,8 @@
     const STORAGE_KEY = "wandersite.recent.v1";
     const MAX_ITEMS = 10;
     const ID_PATTERN = /^[a-f0-9]{24}$/i;
-    const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=480&q=75";
+    const FALLBACK_IMAGE = "/images/stay-image-fallback.svg";
+    let generation = 0, pending;
 
     function cleanIds(value) {
         if (!Array.isArray(value)) return [];
@@ -44,6 +45,8 @@
         image.src = listing.imageUrl || FALLBACK_IMAGE;
         image.alt = "Editorial destination image for " + (listing.title || "WanderSite stay");
         image.loading = "lazy";
+        image.decoding = "async";
+        image.width = 480; image.height = 300;
         image.onerror = () => { image.onerror = null; image.src = FALLBACK_IMAGE; };
 
         const copy = document.createElement("span");
@@ -70,24 +73,34 @@
         const grid = document.getElementById("recently-viewed-grid");
         if (!section || !grid) return;
 
+        const request = ++generation;
+        pending?.abort();
+        pending = undefined;
         const ids = readHistory();
         if (!ids.length) {
             section.hidden = true;
+            grid.replaceChildren();
             return;
         }
 
+        const controller = new AbortController();
+        pending = controller;
         try {
             const response = await fetch("/listings/recent-data?ids=" + encodeURIComponent(ids.join(",")), {
-                headers: { "Accept": "application/json" }
+                headers: { "Accept": "application/json" },
+                signal: AbortSignal.any([controller.signal, AbortSignal.timeout(7000)])
             });
             if (!response.ok) throw new Error("Recent stays request failed");
 
             const payload = await response.json();
             const listings = Array.isArray(payload.listings) ? payload.listings : [];
+            if (request !== generation) return;
             grid.replaceChildren(...listings.map(createCard));
             section.hidden = listings.length === 0;
         } catch (_error) {
-            section.hidden = true;
+            if (request === generation) section.hidden = true;
+        } finally {
+            if (pending === controller) pending = undefined;
         }
     }
 
@@ -98,8 +111,8 @@
         if (clearButton) {
             clearButton.addEventListener("click", () => {
                 writeHistory([]);
-                const section = document.getElementById("recently-viewed");
-                if (section) section.hidden = true;
+                renderRecentlyViewed();
+                document.querySelector("#catalog-search input[type=search]")?.focus({ preventScroll: true });
             });
         }
 

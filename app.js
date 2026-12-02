@@ -74,12 +74,12 @@ app.engine("ejs", ejsMate);
 app.use(express.urlencoded({ extended: true, limit: "32kb", parameterLimit: 100 }));
 app.use(express.json({ limit: "32kb" }));
 app.use(methodOverride("_method"));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(path.join(__dirname, "public"), { maxAge: "5m", etag: true }));
 
 // Liveness intentionally does not depend on MongoDB. Render can still reach
 // this route while the database is temporarily unavailable.
 app.get("/health", (_req, res) => {
-    res.status(200).json({
+    res.set("Cache-Control", "no-store").status(200).json({
         status: "ok",
         uptimeSeconds: Math.floor(process.uptime()),
         timestamp: new Date().toISOString()
@@ -89,7 +89,7 @@ app.get("/health", (_req, res) => {
 // Readiness requires both application setup and an active MongoDB connection.
 app.get("/ready", (_req, res) => {
     const databaseReady = appReady && mongoose.connection.readyState === 1;
-    res.status(databaseReady ? 200 : 503).json({
+    res.set("Cache-Control", "no-store").status(databaseReady ? 200 : 503).json({
         status: databaseReady ? "ready" : "not-ready",
         database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
         timestamp: new Date().toISOString()
@@ -99,7 +99,8 @@ app.get("/ready", (_req, res) => {
 // Keep normal application requests out until the database/session middleware
 // has been configured. Health and readiness remain available during startup.
 app.use((req, res, next) => {
-    if (!appReady) {
+    if (!appReady || mongoose.connection.readyState !== 1) {
+        res.set({ "Retry-After": "5", "Cache-Control": "no-store" });
         return res.status(503).json({
             status: "starting",
             message: "WanderSite is starting or reconnecting to its database."

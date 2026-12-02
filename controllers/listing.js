@@ -5,7 +5,11 @@ const { geocodeLocation, getKnownCoordinates } = require("../utils/geocode");
 
 const { CATEGORIES, SOURCES, parseCatalogQuery, collectionLink } = require("../utils/catalog");
 
+const { createAsyncCache } = require("../utils/async-cache");
 const PAGE_SIZE = 24;
+const countryOptions = createAsyncCache(async () => (await Listing.distinct("country", {
+  country: { $type: "string", $ne: "" }
+})).filter(item => typeof item === "string" && item.trim()).sort((a, b) => a.localeCompare(b)));
 const escapeRegex = (value) => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
 
 module.exports.index = async (req, res) => {
@@ -13,6 +17,8 @@ module.exports.index = async (req, res) => {
   const filters = { q, country, category, source, sort };
   const hasFilters = Boolean(q || country || category || source);
   const showDiscovery = !hasFilters && sort === "recommended" && page === 1;
+  res.locals.enableMaps = showDiscovery;
+  res.locals.enableRecent = showDiscovery;
   const queryLabel = [q, country, category, SOURCES[source]].filter(Boolean).join(" · ");
   res.locals.pageTitle = (queryLabel ? queryLabel + " · " : "") + "Discover hotels · WanderSite";
   res.locals.metaDescription = queryLabel
@@ -37,23 +43,22 @@ module.exports.index = async (req, res) => {
 
   const [totalCount, countries] = await Promise.all([
     Listing.countDocuments(filter),
-    Listing.distinct("country", { country: { $type: "string", $ne: "" } }).then((items) => items.sort((a, b) => a.localeCompare(b)))
+    countryOptions.get()
   ]);
   const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
-  const [allListings, featuredListings, allCount] = await Promise.all([
+  const [allListings, featuredListings] = await Promise.all([
     Listing.find(filter).sort(sortOptions[sort]).skip((currentPage - 1) * PAGE_SIZE).limit(PAGE_SIZE)
-      .select("title image price location country category isCurated featured rankingYear curationRank").lean(),
+      .select("title image.url price location country category isCurated featured rankingYear curationRank").lean(),
     showDiscovery ? Listing.find({ isCurated: true, featured: true }).sort({ curationRank: 1, title: 1 }).limit(6)
-      .select("title image location country category slug rankingYear curationRank").lean() : [],
-    showDiscovery ? Listing.countDocuments({}) : 0
+      .select("title image.url location country category rankingYear curationRank").lean() : [],
   ]);
 
   const visiblePages = [];
   for (let n = Math.max(1, currentPage - 2); n <= Math.min(pageCount, currentPage + 2); n += 1) visiblePages.push(n);
 
   res.render("listings/index.ejs", {
-    allListings, featuredListings, allCount, totalCount, currentPage, pageCount, visiblePages, countries,
+    allListings, featuredListings, allCount: showDiscovery ? totalCount : 0, totalCount, currentPage, pageCount, visiblePages, countries,
     hasPrevious: currentPage > 1, hasNext: currentPage < pageCount, categories: CATEGORIES,
     filters, sources: SOURCES, hasFilters, showDiscovery, collectionLink: (changes) => collectionLink(filters, changes),
     destinationPicks: [
@@ -72,7 +77,7 @@ module.exports.recentlyViewed = async (req, res) => {
   if (!requestedIds.length) return res.json({ status: "ok", listings: [] });
 
   const records = await Listing.find({ _id: { $in: requestedIds } })
-    .select("title description image location country category isCurated rankingYear curationRank")
+    .select("title image.url location country category isCurated rankingYear curationRank")
     .lean();
   const byId = new Map(records.map((listing) => [String(listing._id), listing]));
   const listings = requestedIds.map((id) => byId.get(id)).filter(Boolean).map((listing) => ({
@@ -97,7 +102,8 @@ module.exports.compareListings = async (req, res) => {
 
   if (requestedIds.length) {
     const records = await Listing.find({ _id: { $in: requestedIds } })
-      .populate({ path: "reviews", select: "rating" })
+      .select("title image.url location country category rankingYear curationRank isCurated price priceCurrency description hotelSearchUrl reviews")
+      .populate({ path: "reviews", select: "rating -_id" })
       .lean();
     const recordsById = new Map(records.map((listing) => [String(listing._id), listing]));
     compareListings = requestedIds.map((id) => recordsById.get(id)).filter(Boolean).map((listing) => {
@@ -127,6 +133,8 @@ module.exports.showListing = async (req, res) => {
   res.locals.metaDescription = "Explore " + singleListing.title + " in " + [singleListing.location, singleListing.country].filter(Boolean).join(", ") + " on WanderSite.";
   const mapCoordinates = singleListing.locationCoordinates?.coordinates
     || getKnownCoordinates(singleListing.location, singleListing.country);
+  res.locals.enableMaps = Array.isArray(mapCoordinates) && mapCoordinates.length === 2;
+  res.locals.enableRecent = true;
   const isSaved = Boolean(req.user?.savedListings?.some((id) => String(id) === String(singleListing._id)));
   res.render("listings/show.ejs", { singleListing, mapCoordinates, isSaved });
 };
@@ -141,6 +149,7 @@ module.exports.createListing = async (req, res) => {
   const coordinates = await geocodeLocation(newListing.location, newListing.country);
   if (coordinates) newListing.locationCoordinates = { type: "Point", coordinates };
   await newListing.save();
+  countryOptions.invalidate();
   req.flash("success", "Your stay has been published.");
   res.redirect("/listings");
 };
@@ -164,6 +173,7 @@ module.exports.updateListing = async (req, res) => {
     listing.locationCoordinates = coordinates ? { type: "Point", coordinates } : undefined;
   }
   await listing.save();
+  if (locationChanged) countryOptions.invalidate();
   req.flash("success", "Your listing has been updated.");
   res.redirect("/listings/" + req.params.id);
 };
@@ -171,6 +181,7 @@ module.exports.updateListing = async (req, res) => {
 module.exports.destroyListing = async (req, res) => {
   const deleted = await Listing.findOneAndDelete({ _id: req.params.id, isCurated: { $ne: true } });
   if (!deleted) throw new ExpressError(404, "Listing not found or cannot be deleted.");
+  countryOptions.invalidate();
   req.flash("success", "Your listing has been deleted.");
   res.redirect("/listings");
 };

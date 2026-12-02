@@ -70,6 +70,7 @@ async function renderTrip(req, res, trip, options = {}) {
   );
 
   const mapPoints = getTripMapPoints(items);
+  res.locals.enableMaps = mapPoints.length > 0;
   const viewerId = options.viewerId || req.user?._id;
   const ownerView = isTripOwner(trip, viewerId);
   res.locals.pageTitle = trip.title + " · WanderSite trip";

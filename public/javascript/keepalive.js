@@ -18,7 +18,7 @@
     let heartbeatTimer = null;
 
     function sendHeartbeat() {
-        if (socket.connected) {
+        if (active() && socket.connected) {
             socket.emit("site:keepalive");
         }
     }
@@ -36,23 +36,25 @@
         socket.disconnect();
     }
 
+    function active() { return navigator.onLine && document.visibilityState === "visible"; }
+
     function ensureConnected() {
-        if (navigator.onLine && !socket.connected) {
+        if (active() && !socket.connected) {
             socket.connect();
         }
     }
 
-    socket.on("connect", sendHeartbeat);
-    window.addEventListener("online", ensureConnected);
-    window.addEventListener("pageshow", () => {
+    function sync() {
+        if (!active()) return stopHeartbeat();
         startHeartbeat();
         ensureConnected();
-    });
-    window.addEventListener("pagehide", stopHeartbeat);
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") ensureConnected();
-    });
+    }
 
-    startHeartbeat();
-    ensureConnected();
+    socket.on("connect", sendHeartbeat);
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("pagehide", stopHeartbeat);
+    document.addEventListener("visibilitychange", sync);
+    sync();
 })();
