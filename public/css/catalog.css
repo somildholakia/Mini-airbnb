@@ -33,3 +33,33 @@
   .collection-sort { flex-direction: row; align-items: center; }
   .catalog-pagination a { min-width: 44px; }
 }
+.catalog-browse-strip{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:0 0 1rem}
+.catalog-source{display:flex;flex-wrap:wrap;gap:.42rem}
+.catalog-source a,.catalog-edit-link,.catalog-actions button,.pinned-discovery li a,.pinned-discovery li button,.mobile-return-search{
+  display:inline-flex;align-items:center;min-height:44px;padding:.5rem .78rem;border:1px solid #cbd5c9;
+  border-radius:10px;background:#fff;color:#263e32;font-size:.83rem;font-weight:700;text-decoration:none;line-height:1.24
+}
+.catalog-source a[aria-current=true]{background:#263e32;color:white;border-color:#263e32}
+.catalog-edit-link{background:#e5ebe1}.catalog-source a:hover,.catalog-edit-link:hover,.catalog-actions button:hover,.pinned-discovery li a:hover,.pinned-discovery li button:hover{text-decoration:underline}
+.catalog-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.8rem}
+.catalog-actions p{margin:0;color:#536359;font-size:.82rem}.catalog-actions input{width:100%;max-width:100%;min-height:44px;padding:.5rem;font-size:16px}.catalog-actions p:has(input){flex:1 0 100%}.catalog-actions [type=url]{text-overflow:ellipsis}
+.pinned-discovery{background:#f3f5ee;border:1px solid #cbd5c9;border-radius:14px;padding:.95rem;margin:1rem 0 0}.pinned-discovery h2{font-family:"Playfair Display",serif;font-size:1.3rem;margin:0}.pinned-discovery p{margin:.3rem 0 .5rem;color:#536359;font-size:.82rem}.pinned-discovery ul{margin:0;padding:0;display:grid;gap:.5rem;list-style:none}.pinned-discovery li{display:flex;gap:.45rem;justify-content:space-between}.pinned-discovery li a{overflow-wrap:anywhere}
+.pinned-discovery[hidden],.catalog-actions[hidden]{display:none}.mobile-return-search{display:none}.discover-search{scroll-margin-top:5.2rem}
+.catalog-browse-strip :focus-visible,.catalog-actions :focus-visible,.pinned-discovery :focus-visible{outline:3px solid #97642f;outline-offset:2px}
+@media(max-width:720px){
+  .discover-hero{padding:1.18rem .9rem 1rem;margin-top:.65rem;border-radius:18px}.discover-kicker{font-size:.63rem;margin-bottom:.65rem;letter-spacing:.1em}
+  .discover-hero h1{font-size:clamp(2.15rem,8.1vw,3.45rem);line-height:1.02}.discover-hero-copy p{font-size:.88rem;margin:.68rem 0 .9rem;line-height:1.45}
+  .discover-search{grid-template-columns:repeat(2,minmax(0,1fr));padding:.58rem;gap:.37rem;border-radius:11px}
+  .search-field{min-width:0;padding:.25rem .25rem;gap:.12rem}.search-field span{font-size:.64rem}.search-field input,.search-field select{font-size:16px;min-height:44px}
+  .search-field select{padding-right:.22rem;text-overflow:ellipsis}.search-destination,.discover-search-button{grid-column:1/-1}.discover-search-button{min-height:46px;padding:.6rem .8rem}
+  .discover-hero-foot{margin-top:.72rem;font-size:.7rem}.discover-hero-foot span:not(:first-child){display:none}
+  .discover-hero.discover-hero-compact{margin-top:.55rem;padding:.95rem .8rem}.discover-hero-compact+.collection-section,.collection-section{margin-top:1.55rem}
+  .collection-heading{gap:.7rem;align-items:flex-start;flex-direction:column}.collection-sort{width:100%;justify-content:flex-start}.collection-sort select{font-size:16px;max-width:58%}
+  .catalog-browse-strip{gap:.4rem}.catalog-source{gap:.35rem}.catalog-source a,.catalog-edit-link,.catalog-actions button{font-size:.76rem;padding:.45rem .62rem}
+  .catalog-stats{margin:.75rem 0 1.4rem}.destination-section,.featured-section{margin-top:1.7rem}.catalog-stats-note{font-size:.74rem}
+  .hotel-card .compare-toggle{min-height:44px}.hotel-card-content{padding:.65rem .1rem .2rem}.hotel-card-content p{font-size:.84rem}
+  .catalog-pagination a{min-width:44px}.mobile-return-search{display:inline-flex;margin:0 0 .6rem}
+  .hotel-detail .listing-detail-heading{margin-bottom:.9rem}.hotel-detail .listing-detail-heading h1{font-size:clamp(1.85rem,7.4vw,2.45rem)}
+  .hotel-detail-photo-wrap .listing-detail-image{height:auto;width:100%;aspect-ratio:1.78;object-fit:cover}.hotel-outbound-button{min-height:44px;width:100%}
+}
+@media(max-width:365px){.discover-hero-copy p{font-size:.83rem}.discover-hero h1{font-size:2.14rem}.catalog-source a{padding-inline:.52rem}.catalog-stats{grid-template-columns:repeat(3,minmax(0,1fr));padding:.7rem}.catalog-stats span{font-size:.61rem}}

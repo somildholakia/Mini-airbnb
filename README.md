@@ -70,3 +70,6 @@ Catalog images are general editorial destination imagery, not verified photograp
 Search, country, and stay-style filters are reflected in the URL and can be removed individually. Filtered views prioritize matching properties, and links to further pages keep the current search and order. Sorting works without JavaScript. The unfiltered first page still includes destinations, standout hotels, recently viewed stays and the public map.
 
 The same-origin discover hero uses an optimized editorial image from https://images.unsplash.com/photo-1542314831-068cd1dbfeeb; it is illustrative, not a property photograph. No catalog data, account settings, or trip data were changed.
+
+### Mobile discovery
+The results page can separate editorial hotels and host listings. Its share button creates a URL containing only the search criteria, and visitors can pin up to six reusable searches in their current browser without an account. The search action is visible on short phone screens; phone result and hotel-profile navigation have larger tap targets and an explicit return to the catalogue. These workflows do not write to MongoDB.

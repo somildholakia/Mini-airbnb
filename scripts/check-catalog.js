@@ -14,9 +14,9 @@ const render = (template, locals) => new Promise((resolve, reject) => {
 
 async function run() {
   assert.deepEqual(parseCatalogQuery({ q: ["Paris", "Bali"], country: {}, category: "invalid", sort: "x", page: "9a" }),
-    { q: "", country: "", category: "", sort: "recommended", page: 1 });
+    { q: "", country: "", category: "", source: "", sort: "recommended", page: 1 });
   assert.deepEqual(parseCatalogQuery({ q: " Tokyo ", country: " Japan ", category: "Boutique", sort: "name", page: "3" }),
-    { q: "Tokyo", country: "Japan", category: "Boutique", sort: "name", page: 3 });
+    { q: "Tokyo", country: "Japan", category: "Boutique", source: "", sort: "name", page: 3 });
   assert.equal(parseCatalogQuery({ q: "x".repeat(100), page: "9999999999999999" }).q.length, 80);
   assert.equal(parseCatalogQuery({ page: "9999999999999999" }).page, 1);
   assert.equal(collectionLink({ q: "Café & Coast", country: "France", sort: "name" }, { page: 2 }), "/listings?q=Caf%C3%A9+%26+Coast&country=France&sort=name&page=2#hotel-collection");
@@ -56,6 +56,20 @@ async function run() {
   const countryOnly = await fixture({ country: "Japan" });
   assert.equal(countryOnly.locals.hasFilters, true);
   assert.match(countryOnly.html, /Matching stays/);
+  assert.equal(parseCatalogQuery({ source: "__proto__" }).source, "");
+  assert.equal(parseCatalogQuery({ source: "hosted" }).source, "hosted");
+  assert.equal(collectionLink({ source: "hosted", sort: "name" }, { page: 2 }), "/listings?source=hosted&sort=name&page=2#hotel-collection");
+  operations.length = 0;
+  const editorial = await fixture({ source: "editorial" });
+  assert.equal(operations.find(([name]) => name === "find")[1].isCurated, true);
+  assert.match(editorial.html, /aria-label="Remove listing type Editorial hotels"/);
+  assert.match(editorial.html, /name="source" value="editorial"/);
+  assert.match(editorial.html, /Pin this search/);
+  assert.match(editorial.html, /Share results/);
+  operations.length = 0;
+  const hosted = await fixture({ source: "hosted", sort: "name" });
+  assert.deepEqual(operations.find(([name]) => name === "find")[1].isCurated, { $ne: true });
+  assert.match(hosted.html, /aria-label="Remove listing type Host stays"/);
   const discovery = await fixture({});
   assert.equal(discovery.locals.showDiscovery, true);
   assert.match(discovery.html, /Explore by destination/);
@@ -65,6 +79,8 @@ async function run() {
     const fs = require("node:fs");
     fs.writeFileSync(path.join(process.env.CATALOG_FIXTURES, "index.html"), discovery.html);
     fs.writeFileSync(path.join(process.env.CATALOG_FIXTURES, "filtered.html"), filtered.html);
+    fs.writeFileSync(path.join(process.env.CATALOG_FIXTURES, "editorial.html"), editorial.html);
+    fs.writeFileSync(path.join(process.env.CATALOG_FIXTURES, "hosted.html"), hosted.html);
   }
   console.log("Validated state parsing, stable pagination, filtered query economy, and rendered search and discovery workflows.");
 }

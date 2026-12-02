@@ -7,7 +7,7 @@
     <p>Explore remarkable hotels, distinctive retreats and memorable places to stay — handpicked across the world.</p>
   </div>
   <% } else { %><h1 class="discover-compact-title">Find a stay</h1><% } %>
-  <form class="discover-search" action="/listings#hotel-collection" method="GET">
+  <form class="discover-search" id="catalog-search" action="/listings#hotel-collection" method="GET">
     <label class="search-field search-destination">
       <span><i class="fa-solid fa-location-dot"></i> Destination or hotel</span>
       <input type="search" name="q" maxlength="80" value="<%= filters.q %>" placeholder="Try Paris, Bali or a hotel name">
@@ -26,6 +26,7 @@
         <% for (const category of categories) { %><option value="<%= category %>" <%= filters.category === category ? "selected" : "" %>><%= category %></option><% } %>
       </select>
     </label>
+    <% if (filters.source) { %><input type="hidden" name="source" value="<%= filters.source %>"><% } %>
     <% if (filters.sort !== "recommended") { %><input type="hidden" name="sort" value="<%= filters.sort %>"><% } %>
     <button type="submit" class="discover-search-button">Explore stays <i class="fa-solid fa-arrow-right"></i></button>
   </form>
@@ -38,6 +39,9 @@
   <% } %>
 </section>
 
+<section class="pinned-discovery" id="pinned-discovery" hidden aria-labelledby="pinned-discovery-title">
+  <h2 id="pinned-discovery-title">Pinned searches</h2><p>Saved only on this device.</p><ul id="pinned-list"></ul>
+</section>
 <% if (showDiscovery) { %>
 <section class="catalog-stats">
   <div><strong><%= allCount.toLocaleString("en-IN") %></strong><span>places to discover</span></div>
@@ -100,6 +104,7 @@
       <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
       <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
       <% if (filters.country) { %><input type="hidden" name="country" value="<%= filters.country %>"><% } %>
+      <% if (filters.source) { %><input type="hidden" name="source" value="<%= filters.source %>"><% } %>
       <label for="sort">Sort by</label>
       <select name="sort" id="sort">
         <option value="recommended" <%= filters.sort === "recommended" ? "selected" : "" %>>Recommended</option>
@@ -110,11 +115,27 @@
     </form>
   </div>
 
+  <div class="catalog-browse-strip">
+    <a class="catalog-edit-link" href="#catalog-search">Refine search</a>
+    <nav class="catalog-source" aria-label="Listing type">
+      <a href="<%= collectionLink({ source: "" }) %>" <% if (!filters.source) { %>aria-current="true"<% } %>>All stays</a>
+      <% for (const [id, label] of Object.entries(sources)) { %><a href="<%= collectionLink({ source: id }) %>" <% if (filters.source === id) { %>aria-current="true"<% } %>><%= label %></a><% } %>
+    </nav>
+  </div>
+  <% if (hasFilters || filters.sort !== "recommended") { %>
+    <div id="catalog-actions" class="catalog-actions" hidden data-search-path="<%= collectionLink() %>"
+      data-search-label="<%= [filters.q, filters.country, filters.category, sources[filters.source], filters.sort === 'name' ? 'Name order' : filters.sort === 'newest' ? 'Recently added' : ''].filter(Boolean).join(' · ') %>">
+      <button type="button" id="pin-catalog-search">Pin this search</button>
+      <button type="button" id="share-catalog-search">Share results</button>
+      <p id="catalog-action-status" role="status"></p>
+    </div>
+  <% } %>
   <% if (hasFilters) { %>
     <div class="catalog-active" aria-label="Active filters">
       <% if (filters.q) { %><a href="<%= collectionLink({ q: "" }) %>" aria-label="Remove search term <%= filters.q %>"><%= filters.q %><span aria-hidden="true">×</span></a><% } %>
       <% if (filters.country) { %><a href="<%= collectionLink({ country: "" }) %>" aria-label="Remove country <%= filters.country %>"><%= filters.country %><span aria-hidden="true">×</span></a><% } %>
       <% if (filters.category) { %><a href="<%= collectionLink({ category: "" }) %>" aria-label="Remove stay style <%= filters.category %>"><%= filters.category %><span aria-hidden="true">×</span></a><% } %>
+      <% if (filters.source) { %><a href="<%= collectionLink({ source: "" }) %>" aria-label="Remove listing type <%= sources[filters.source] %>"><%= sources[filters.source] %><span aria-hidden="true">×</span></a><% } %>
       <a class="catalog-clear-all" href="/listings#hotel-collection">Clear all</a>
     </div>
   <% } %>
@@ -170,3 +191,5 @@
   <p class="map-disclaimer"><i class="fa-solid fa-location-dot"></i> Pins show an approximate city or destination area, not a property's exact street address.</p>
 </section>
 <% } %>
+
+<script src="/javascript/catalog.js?v=1" defer></script>

@@ -3,17 +3,17 @@ const Listing = require("../models/listing");
 const ExpressError = require("../utils/ExpressError");
 const { geocodeLocation, getKnownCoordinates } = require("../utils/geocode");
 
-const { CATEGORIES, parseCatalogQuery, collectionLink } = require("../utils/catalog");
+const { CATEGORIES, SOURCES, parseCatalogQuery, collectionLink } = require("../utils/catalog");
 
 const PAGE_SIZE = 24;
 const escapeRegex = (value) => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
 
 module.exports.index = async (req, res) => {
-  const { q, country, category, sort, page } = parseCatalogQuery(req.query);
-  const filters = { q, country, category, sort };
-  const hasFilters = Boolean(q || country || category);
+  const { q, country, category, source, sort, page } = parseCatalogQuery(req.query);
+  const filters = { q, country, category, source, sort };
+  const hasFilters = Boolean(q || country || category || source);
   const showDiscovery = !hasFilters && sort === "recommended" && page === 1;
-  const queryLabel = [q, country, category].filter(Boolean).join(" · ");
+  const queryLabel = [q, country, category, SOURCES[source]].filter(Boolean).join(" · ");
   res.locals.pageTitle = (queryLabel ? queryLabel + " · " : "") + "Discover hotels · WanderSite";
   res.locals.metaDescription = queryLabel
     ? "Explore hotels and stays matching " + queryLabel + " on WanderSite."
@@ -26,6 +26,8 @@ module.exports.index = async (req, res) => {
   }
   if (country) filter.country = new RegExp("^" + escapeRegex(country) + "$", "i");
   if (category) filter.category = category;
+  if (source === "editorial") filter.isCurated = true;
+  if (source === "hosted") filter.isCurated = { $ne: true };
 
   const sortOptions = {
     recommended: { featured: -1, isCurated: -1, curationRank: 1, title: 1, _id: 1 },
@@ -53,7 +55,7 @@ module.exports.index = async (req, res) => {
   res.render("listings/index.ejs", {
     allListings, featuredListings, allCount, totalCount, currentPage, pageCount, visiblePages, countries,
     hasPrevious: currentPage > 1, hasNext: currentPage < pageCount, categories: CATEGORIES,
-    filters, hasFilters, showDiscovery, collectionLink: (changes) => collectionLink(filters, changes),
+    filters, sources: SOURCES, hasFilters, showDiscovery, collectionLink: (changes) => collectionLink(filters, changes),
     destinationPicks: [
       { name: "Tokyo", country: "Japan", note: "Design, culture & calm" },
       { name: "Paris", country: "France", note: "Classic city escapes" },
