@@ -69,10 +69,12 @@
 
         const map = L.map(element, { scrollWheelZoom: false }).setView([20, 0], 2);
         addBaseTiles(map);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 9000);
 
         try {
             const response = await fetch(element.dataset.api || "/listings/map-data", {
-                headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(9000)
+                headers: { "Accept": "application/json" }, signal: controller.signal
             });
             if (!response.ok) throw new Error("Map data request failed");
 
@@ -119,6 +121,8 @@
         } catch (error) {
             map.remove();
             throw error;
+        } finally {
+            clearTimeout(timeout);
         }
     }
 

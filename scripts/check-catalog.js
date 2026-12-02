@@ -77,7 +77,7 @@ async function run() {
   assert.equal(operations.filter(([name]) => name === "count").length, 1);
   assert.equal(discovery.locals.allCount, 70);
   assert.equal(countriesReads, 1);
-  assert.match(discovery.html, /\/javascript\/map\.js\?v=2/);
+  assert.match(discovery.html, /\/javascript\/map\.js\?v=3/);
   assert.doesNotMatch(discovery.html, /href="https:\/\/unpkg\.com\/leaflet/);
   assert.doesNotMatch(filtered.html, /\/javascript\/(map|recent)\.js/);
   assert.equal(discovery.locals.showDiscovery, true);

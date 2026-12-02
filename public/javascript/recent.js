@@ -85,10 +85,11 @@
 
         const controller = new AbortController();
         pending = controller;
+        const timeout = setTimeout(() => controller.abort(), 7000);
         try {
             const response = await fetch("/listings/recent-data?ids=" + encodeURIComponent(ids.join(",")), {
                 headers: { "Accept": "application/json" },
-                signal: AbortSignal.any([controller.signal, AbortSignal.timeout(7000)])
+                signal: controller.signal
             });
             if (!response.ok) throw new Error("Recent stays request failed");
 
@@ -100,6 +101,7 @@
         } catch (_error) {
             if (request === generation) section.hidden = true;
         } finally {
+            clearTimeout(timeout);
             if (pending === controller) pending = undefined;
         }
     }

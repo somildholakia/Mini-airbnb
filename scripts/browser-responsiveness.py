@@ -56,7 +56,7 @@ def setup(page, *, fail_map=False, recent=False, bad_picture=False):
             r.fulfill(path=str(root/"public/images/stay-image-fallback.svg"),content_type="image/svg+xml");return
         r.fulfill(status=200,body="")
     page.route("**/*",route)
-    script="Object.defineProperty(document,'visibilityState',{get:()=>window.fixtureHidden?'hidden':'visible'});"
+    script="AbortSignal.any=undefined;AbortSignal.timeout=undefined;Object.defineProperty(document,'visibilityState',{get:()=>window.fixtureHidden?'hidden':'visible'});"
     if recent:script+="localStorage.setItem('wandersite.recent.v1',"+json.dumps(json.dumps([ROW["id"]]))+");"
     page.add_init_script(script)
     return errors,requests
