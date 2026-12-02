@@ -63,3 +63,5 @@
   .hotel-detail-photo-wrap .listing-detail-image{height:auto;width:100%;aspect-ratio:1.78;object-fit:cover}.hotel-outbound-button{min-height:44px;width:100%}
 }
 @media(max-width:365px){.discover-hero-copy p{font-size:.83rem}.discover-hero h1{font-size:2.14rem}.catalog-source a{padding-inline:.52rem}.catalog-stats{grid-template-columns:repeat(3,minmax(0,1fr));padding:.7rem}.catalog-stats span{font-size:.61rem}}
+
+@media(max-width:555px){.catalog-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.catalog-stats span{line-height:1.25;overflow-wrap:anywhere}}

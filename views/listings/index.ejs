@@ -15,7 +15,7 @@
     <label class="search-field">
       <span><i class="fa-solid fa-earth-americas"></i> Country</span>
       <select name="country">
-        <option value="">Anywhere in the world</option>
+        <option value="">Any country</option>
         <% for (const country of countries) { %><option value="<%= country %>" <%= filters.country.toLowerCase() === country.toLowerCase() ? "selected" : "" %>><%= country %></option><% } %>
       </select>
     </label>
