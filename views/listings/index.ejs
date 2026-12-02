@@ -1,14 +1,16 @@
 <% layout("/layouts/boilerplate") %>
-<section class="discover-hero">
+<section class="discover-hero<%= showDiscovery ? '' : ' discover-hero-compact' %>" aria-label="Find a stay">
+  <% if (showDiscovery) { %>
   <div class="discover-hero-copy">
     <span class="discover-kicker"><i class="fa-solid fa-globe"></i> A WORLD OF WELL-CHOSEN STAYS</span>
     <h1>Find a stay.<br><em>Find your somewhere.</em></h1>
     <p>Explore remarkable hotels, distinctive retreats and memorable places to stay — handpicked across the world.</p>
   </div>
-  <form class="discover-search" action="/listings" method="GET">
+  <% } else { %><h1 class="discover-compact-title">Find a stay</h1><% } %>
+  <form class="discover-search" action="/listings#hotel-collection" method="GET">
     <label class="search-field search-destination">
       <span><i class="fa-solid fa-location-dot"></i> Destination or hotel</span>
-      <input type="search" name="q" value="<%= filters.q %>" placeholder="Try Paris, Bali or a hotel name">
+      <input type="search" name="q" maxlength="80" value="<%= filters.q %>" placeholder="Try Paris, Bali or a hotel name">
     </label>
     <label class="search-field">
       <span><i class="fa-solid fa-earth-americas"></i> Country</span>
@@ -24,15 +26,19 @@
         <% for (const category of categories) { %><option value="<%= category %>" <%= filters.category === category ? "selected" : "" %>><%= category %></option><% } %>
       </select>
     </label>
+    <% if (filters.sort !== "recommended") { %><input type="hidden" name="sort" value="<%= filters.sort %>"><% } %>
     <button type="submit" class="discover-search-button">Explore stays <i class="fa-solid fa-arrow-right"></i></button>
   </form>
+  <% if (showDiscovery) { %>
   <div class="discover-hero-foot">
     <span><i class="fa-solid fa-check"></i> Curated global hotel collection</span>
     <span><i class="fa-solid fa-map"></i> Explore by destination</span>
     <span><i class="fa-solid fa-arrow-up-right-from-square"></i> Check rates with each hotel</span>
   </div>
+  <% } %>
 </section>
 
+<% if (showDiscovery) { %>
 <section class="catalog-stats">
   <div><strong><%= allCount.toLocaleString("en-IN") %></strong><span>places to discover</span></div>
   <div><strong><%= countries.length %></strong><span>countries & territories</span></div>
@@ -47,7 +53,7 @@
   </div>
   <div class="destination-grid">
     <% for (const destination of destinationPicks) { %>
-      <a class="destination-card" href="/listings?q=<%= encodeURIComponent(destination.name) %>">
+      <a class="destination-card" href="<%= collectionLink({ q: destination.name }) %>">
         <span><%= destination.country %></span><strong><%= destination.name %></strong><small><%= destination.note %></small>
         <i class="fa-solid fa-arrow-up-right-from-square"></i>
       </a>
@@ -82,29 +88,39 @@
   </div>
 </section>
 <% } %>
+<% } %>
 
 <section class="collection-section" id="hotel-collection">
   <div class="section-title-row collection-heading">
     <div><span class="wander-eyebrow">THE WORLDWIDE COLLECTION</span>
-      <h2><%= filters.q || filters.category ? "Matching stays" : "Hotels worth discovering" %></h2>
+      <h2><%= hasFilters ? "Matching stays" : "Hotels worth discovering" %></h2>
       <p><%= totalCount.toLocaleString("en-IN") %> result<%= totalCount === 1 ? "" : "s" %><% if (filters.q) { %> for “<%= filters.q %>”<% } %></p>
     </div>
-    <form class="collection-sort" action="/listings" method="GET">
+    <form class="collection-sort" action="/listings#hotel-collection" method="GET">
       <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
       <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>"><% } %>
       <% if (filters.country) { %><input type="hidden" name="country" value="<%= filters.country %>"><% } %>
       <label for="sort">Sort by</label>
-      <select name="sort" id="sort" onchange="this.form.submit()">
+      <select name="sort" id="sort">
         <option value="recommended" <%= filters.sort === "recommended" ? "selected" : "" %>>Recommended</option>
         <option value="name" <%= filters.sort === "name" ? "selected" : "" %>>Hotel name</option>
         <option value="newest" <%= filters.sort === "newest" ? "selected" : "" %>>Recently added</option>
       </select>
+      <button type="submit" class="catalog-sort-submit">Apply</button>
     </form>
   </div>
 
+  <% if (hasFilters) { %>
+    <div class="catalog-active" aria-label="Active filters">
+      <% if (filters.q) { %><a href="<%= collectionLink({ q: "" }) %>" aria-label="Remove search term <%= filters.q %>"><%= filters.q %><span aria-hidden="true">×</span></a><% } %>
+      <% if (filters.country) { %><a href="<%= collectionLink({ country: "" }) %>" aria-label="Remove country <%= filters.country %>"><%= filters.country %><span aria-hidden="true">×</span></a><% } %>
+      <% if (filters.category) { %><a href="<%= collectionLink({ category: "" }) %>" aria-label="Remove stay style <%= filters.category %>"><%= filters.category %><span aria-hidden="true">×</span></a><% } %>
+      <a class="catalog-clear-all" href="/listings#hotel-collection">Clear all</a>
+    </div>
+  <% } %>
   <% if (allListings.length === 0) { %>
     <div class="wander-empty-state"><i class="fa-regular fa-compass"></i><h3>No stays found for that search.</h3>
-      <p>Try another destination or remove one of the filters.</p><a href="/listings" class="wander-primary-link">View the full collection</a>
+      <p>Try another destination or remove one of the filters.</p><a href="/listings#hotel-collection" class="wander-primary-link">View the full collection</a>
     </div>
   <% } else { %>
     <div class="hotel-grid">
@@ -132,17 +148,17 @@
     </div>
     <% if (pageCount > 1) { %>
       <nav class="catalog-pagination" aria-label="Hotel collection pages">
-        <% const queryBase = new URLSearchParams(); if (filters.q) queryBase.set("q", filters.q); if (filters.category) queryBase.set("category", filters.category); if (filters.country) queryBase.set("country", filters.country); if (filters.sort !== "recommended") queryBase.set("sort", filters.sort); %>
-        <% if (hasPrevious) { %><a href="/listings?<%= queryBase.toString() %>&page=<%= currentPage - 1 %>" aria-label="Previous page"><i class="fa-solid fa-arrow-left"></i></a><% } %>
-        <% if (visiblePages[0] > 1) { %><a href="/listings?<%= queryBase.toString() %>&page=1">1</a><span>…</span><% } %>
-        <% for (const pageNumber of visiblePages) { %><a class="<%= pageNumber === currentPage ? "active" : "" %>" href="/listings?<%= queryBase.toString() %>&page=<%= pageNumber %>" <%= pageNumber === currentPage ? 'aria-current="page"' : "" %>><%= pageNumber %></a><% } %>
-        <% if (visiblePages[visiblePages.length - 1] < pageCount) { %><span>…</span><a href="/listings?<%= queryBase.toString() %>&page=<%= pageCount %>"><%= pageCount %></a><% } %>
-        <% if (hasNext) { %><a href="/listings?<%= queryBase.toString() %>&page=<%= currentPage + 1 %>" aria-label="Next page"><i class="fa-solid fa-arrow-right"></i></a><% } %>
+        <% if (hasPrevious) { %><a href="<%= collectionLink({ page: currentPage - 1 }) %>" aria-label="Previous page"><i class="fa-solid fa-arrow-left"></i></a><% } %>
+        <% if (visiblePages[0] > 1) { %><a href="<%= collectionLink({ page: 1 }) %>">1</a><span aria-hidden="true">…</span><% } %>
+        <% for (const pageNumber of visiblePages) { %><a class="<%= pageNumber === currentPage ? "active" : "" %>" href="<%= collectionLink({ page: pageNumber }) %>" <% if (pageNumber === currentPage) { %>aria-current="page"<% } %>><%= pageNumber %></a><% } %>
+        <% if (visiblePages[visiblePages.length - 1] < pageCount) { %><span aria-hidden="true">…</span><a href="<%= collectionLink({ page: pageCount }) %>"><%= pageCount %></a><% } %>
+        <% if (hasNext) { %><a href="<%= collectionLink({ page: currentPage + 1 }) %>" aria-label="Next page"><i class="fa-solid fa-arrow-right"></i></a><% } %>
       </nav>
     <% } %>
   <% } %>
 </section>
 
+<% if (showDiscovery) { %>
 <section class="wander-map-section world-map-section" aria-labelledby="wander-map-title">
   <div class="section-title-row"><div><span class="wander-eyebrow">SEE WHERE THE JOURNEY TAKES YOU</span><h2 id="wander-map-title">Explore the collection on a map</h2></div><span id="map-count" class="map-count">Loading locations…</span></div>
   <div class="wander-map-layout">
@@ -153,3 +169,4 @@
   </div>
   <p class="map-disclaimer"><i class="fa-solid fa-location-dot"></i> Pins show an approximate city or destination area, not a property's exact street address.</p>
 </section>
+<% } %>

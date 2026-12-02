@@ -3,25 +3,21 @@ const Listing = require("../models/listing");
 const ExpressError = require("../utils/ExpressError");
 const { geocodeLocation, getKnownCoordinates } = require("../utils/geocode");
 
+const { CATEGORIES, parseCatalogQuery, collectionLink } = require("../utils/catalog");
+
 const PAGE_SIZE = 24;
-const CATEGORIES = [
-  "Urban luxury", "Resort", "Island resort", "Historic", "Boutique",
-  "Safari", "Nature retreat", "Nature lodge", "Wellness", "Country house", "Heritage"
-];
 const escapeRegex = (value) => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
 
 module.exports.index = async (req, res) => {
-  const queryLabel = [req.query.q, req.query.country, req.query.category].filter(Boolean).join(" · ");
+  const { q, country, category, sort, page } = parseCatalogQuery(req.query);
+  const filters = { q, country, category, sort };
+  const hasFilters = Boolean(q || country || category);
+  const showDiscovery = !hasFilters && sort === "recommended" && page === 1;
+  const queryLabel = [q, country, category].filter(Boolean).join(" · ");
   res.locals.pageTitle = (queryLabel ? queryLabel + " · " : "") + "Discover hotels · WanderSite";
   res.locals.metaDescription = queryLabel
     ? "Explore hotels and stays matching " + queryLabel + " on WanderSite."
-    : "Discover 576 curated hotel profiles and distinctive stays across the world on WanderSite.";
-  const q = String(req.query.q || "").trim().slice(0, 80);
-  const country = String(req.query.country || "").trim().slice(0, 50);
-  const category = CATEGORIES.includes(String(req.query.category || "")) ? String(req.query.category) : "";
-  const sort = ["recommended", "name", "newest"].includes(String(req.query.sort || "")) ? String(req.query.sort) : "recommended";
-  const pageInput = Number.parseInt(req.query.page, 10);
-  const page = Number.isFinite(pageInput) && pageInput > 0 ? pageInput : 1;
+    : "Discover curated hotel profiles and distinctive stays across the world on WanderSite.";
 
   const filter = {};
   if (q) {
@@ -32,8 +28,8 @@ module.exports.index = async (req, res) => {
   if (category) filter.category = category;
 
   const sortOptions = {
-    recommended: { featured: -1, isCurated: -1, curationRank: 1, title: 1 },
-    name: { title: 1 },
+    recommended: { featured: -1, isCurated: -1, curationRank: 1, title: 1, _id: 1 },
+    name: { title: 1, _id: 1 },
     newest: { _id: -1 }
   };
 
@@ -45,10 +41,10 @@ module.exports.index = async (req, res) => {
   const currentPage = Math.min(page, pageCount);
   const [allListings, featuredListings, allCount] = await Promise.all([
     Listing.find(filter).sort(sortOptions[sort]).skip((currentPage - 1) * PAGE_SIZE).limit(PAGE_SIZE)
-      .select("title description image price location country category isCurated featured slug rankingYear curationRank").lean(),
-    Listing.find({ isCurated: true, featured: true }).sort({ curationRank: 1, title: 1 }).limit(6)
-      .select("title image location country category slug rankingYear curationRank").lean(),
-    Listing.countDocuments({})
+      .select("title image price location country category isCurated featured rankingYear curationRank").lean(),
+    showDiscovery ? Listing.find({ isCurated: true, featured: true }).sort({ curationRank: 1, title: 1 }).limit(6)
+      .select("title image location country category slug rankingYear curationRank").lean() : [],
+    showDiscovery ? Listing.countDocuments({}) : 0
   ]);
 
   const visiblePages = [];
@@ -57,7 +53,7 @@ module.exports.index = async (req, res) => {
   res.render("listings/index.ejs", {
     allListings, featuredListings, allCount, totalCount, currentPage, pageCount, visiblePages, countries,
     hasPrevious: currentPage > 1, hasNext: currentPage < pageCount, categories: CATEGORIES,
-    filters: { q, country, category, sort },
+    filters, hasFilters, showDiscovery, collectionLink: (changes) => collectionLink(filters, changes),
     destinationPicks: [
       { name: "Tokyo", country: "Japan", note: "Design, culture & calm" },
       { name: "Paris", country: "France", note: "Classic city escapes" },

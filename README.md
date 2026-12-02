@@ -65,3 +65,8 @@ node scripts/seed-hotels.js
 The seeder upserts curated properties by stable hotel slug, refreshing catalogue-owned fields while preserving member-created listings, user accounts and reviews. Curated hotel profiles do not invent ratings or live prices. Hotel rates, facilities and availability must be confirmed directly with each property.
 
 Catalog images are general editorial destination imagery, not verified photographs of each named hotel. Hotel profile links open an external search for current property information. WanderSite does not currently provide live booking checkout or reservation inventory.
+
+### Catalog browsing
+Search, country, and stay-style filters are reflected in the URL and can be removed individually. Filtered views prioritize matching properties, and links to further pages keep the current search and order. Sorting works without JavaScript. The unfiltered first page still includes destinations, standout hotels, recently viewed stays and the public map.
+
+The same-origin discover hero uses an optimized editorial image from https://images.unsplash.com/photo-1542314831-068cd1dbfeeb; it is illustrative, not a property photograph. No catalog data, account settings, or trip data were changed.
